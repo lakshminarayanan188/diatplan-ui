@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Health Diet Plan</title>
+  <style>
+    /* --- Global Styles --- */
+    body {
+      font-family: "Poppins", sans-serif;
+      background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #0f172a;
+    }
+
+    /* --- Card Container --- */
+    .card {
+      background-color: rgba(255, 255, 255, 0.92);
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+      padding: 32px;
+      width: 90%;
+      max-width: 600px;
+      backdrop-filter: blur(6px);
+      text-align: center;
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #065f46;
+      margin-bottom: 10px;
+    }
+
+    p.lead {
+      color: #475569;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+
+    /* --- Upload Section --- */
+    .file-input {
+      background-color: rgba(240, 253, 244, 0.9);
+      border: 1px dashed #047857;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 15px 0;
+      text-align: center;
+    }
+
+    .file-label {
+      display: block;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #064e3b;
+    }
+
+    .file-btn {
+      background-color: #047857;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .file-btn:hover {
+      background-color: #065f46;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-info {
+      margin-top: 12px;
+      color: #0f172a;
+      font-size: 0.9rem;
+    }
+
+    #thumb {
+      display: block;
+      margin: 10px auto 0;
+      max-width: 160px;
+      border-radius: 8px;
+    }
+
+    /* --- Submit Button --- */
+    .btn-submit {
+      background-color: #2563eb;
+      color: white;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 12px;
+      transition: 0.3s;
+    }
+
+    .btn-submit:hover {
+      background-color: #1e40af;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: #475569;
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.6rem; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Health Diet Plan</h1>
+    <p class="lead">Welcome to your personalized nutrition guide. Upload your diet document or image to get started!</p>
+
+    <form id="uploadForm">
+      <div class="file-input">
+        <label class="file-label">Document Upload</label>
+        <button type="button" class="file-btn" id="browseBtn">Browse Document</button>
+        <input type="file" id="file" name="file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt,image/*" />
+        <div class="file-info" id="fileInfo">No document selected</div>
+      </div>
+
+      <button type="submit" class="btn-submit">Submit</button>
+      <div id="result"></div>
+    </form>
+
+    <footer>Eat smart, stay fit — your health is your wealth!</footer>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('file');
+    const browseBtn = document.getElementById('browseBtn');
+    const fileInfo = document.getElementById('fileInfo');
+    const result = document.getElementById('result');
+
+    browseBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files[0];
+      if (!f) {
+        fileInfo.textContent = 'No document selected';
+        return;
+      }
+      const sizeKb = Math.round(f.size / 1024);
+      fileInfo.textContent = `${f.name} — ${sizeKb} KB`;
+
+      const prev = document.getElementById('thumb');
+      if (prev) prev.remove();
+
+      if (f.type.startsWith('image/') && f.size < 2_000_000) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = document.createElement('img');
+          img.id = 'thumb';
+          img.src = reader.result;
+          fileInfo.insertAdjacentElement('afterend', img);
+        };
+        reader.readAsDataURL(f);
+      }
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const file = fileInput.files[0];
+      if (!file) {
+        alert('Please select a document before submitting.');
+        return;
+      }
+      result.innerHTML = `<p><strong>File ready to upload:</strong> ${file.name} (${Math.round(file.size / 1024)} KB)</p>`;
+    });
+  </script>
+</body>
+</html>
